@@ -208,6 +208,13 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 <footer class="mute">VALYX © 2026<br>VALYX не связан с Riot Games</footer>
 </main>
 <section id="bonus" hidden>
+<h2 id="me">Поддержать проект</h2>
+<p>1 ₽ = 1 донатный балл. Они тратятся только на оформление.</p>
+<p class="mute">Вставь этот код в сообщение к донату:</p>
+<p><b id="dcode" style="font-size:20px;user-select:all">…</b></p>
+<p>Донатные баллы: <b id="dpts">0</b></p>
+<div class="row"><button id="dpay">Задонатить</button><button id="dref" style="background:var(--line)">Обновить</button></div>
+<div class="grid" id="dshop"></div>
 <h2>Промокод</h2>
 <div class="row"><input id="code" placeholder="Введи код"><button id="redeem">Получить</button></div>
 <p class="mute" id="srv"></p>
@@ -492,6 +499,25 @@ $('redeem').onclick = async () => {
   $('toast').textContent = text;
   setTimeout(() => $('toast').textContent = '', 2500);
 };
+
+const DITEMS = [['badge','⭐ Значок спонсора',200],['color','Золотой ник',400],['frame','Золотая рамка',600]];
+let durl = 'https://www.donationalerts.com/r/valyx_0';
+async function donate(item){
+  if (!tg?.initData) return;
+  try {
+    const j = await fetch(API.replace(/api$/, 'donate'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, item }) }).then(r => r.json());
+    if (j.error) return say(j.error);
+    durl = j.url || '';
+    $('dcode').textContent = j.code; $('dpts').textContent = j.points;
+    const has = k => j.items.includes(k), name = tg.initDataUnsafe?.user?.first_name || 'Игрок';
+    $('me').innerHTML = 'Поддержать проект' + (j.items.length ? `<br><span style="display:inline-block;padding:4px 8px;font-size:14px;color:${has('color') ? '#f0b43c' : 'inherit'};border:2px solid ${has('frame') ? '#f0b43c' : 'transparent'}">${has('badge') ? '⭐ ' : ''}${esc(name)}</span>` : '');
+    $('dshop').innerHTML = DITEMS.map(([k, t, p]) => `<div class="case"><b>${t}</b><p class="mute">${p} баллов</p><button data-item="${k}" ${has(k) || j.points < p ? 'disabled' : ''}>${has(k) ? 'Куплено' : 'Купить'}</button></div>`).join('');
+  } catch { say('Нет связи с сервером'); }
+}
+$('tobonus').addEventListener('click', () => donate());
+$('dref').onclick = () => donate();
+$('dshop').onclick = e => { if (e.target.dataset.item) donate(e.target.dataset.item); };
+$('dpay').onclick = () => durl ? (tg?.openLink ? tg.openLink(durl) : window.open(durl)) : say('Ссылка на донат пока не добавлена');
 
 const dropName = k => k.img ? k.name : label(k);
 async function feed(drop){

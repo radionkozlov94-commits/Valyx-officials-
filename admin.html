@@ -9,6 +9,8 @@ button{background:#ff4655;border:0;font-weight:700}
 #chart i{flex:1;background:#ff4655;min-height:2px}
 li{display:flex;gap:8px;align-items:center;justify-content:space-between}
 li button{width:auto;margin:4px 0}
+#picks input{width:auto;margin-right:8px}
+#picks label{display:block}
 ul{padding:0}
 </style>
 <a href="index.html" style="color:#ff4655">← В приложение</a>
@@ -21,11 +23,14 @@ ul{padding:0}
 <input name="price" type="number" min="0" placeholder="Цена в valcoin (для платного)">
 <input name="channel" placeholder="Канал, например @valyx_official">
 <input name="cooldown_hours" type="number" min="0" value="5" aria-label="Перезарядка в часах">
+<label>Фото кейса<input name="photo" type="file" accept="image/*" required></label>
+<p>Какие скины выпадают (чем дороже, тем реже):</p><div id="picks">Сначала добавь скины</div>
 <button>Добавить кейс</button></form>
 <h2>Новый скин</h2>
 <form data-a="add_skin">
 <input name="name" placeholder="Название" required>
 <input name="price" type="number" min="15" placeholder="Цена, от 15" required>
+<select name="rarity" aria-label="Редкость"><option value="common">Обычный (выпадает часто)</option><option value="rare">Редкий</option><option value="epic">Эпический</option><option value="legendary">Легендарный (выпадает очень редко)</option></select>
 <input name="photo" type="file" accept="image/*" required>
 <button>Добавить скин</button></form>
 <h2>Новый промокод</h2>
@@ -34,17 +39,20 @@ ul{padding:0}
 <input name="amount" type="number" min="1" placeholder="Сколько valcoin получат" required>
 <input name="max_uses" type="number" min="1" placeholder="Сколько человек могут ввести" required>
 <button>Создать</button></form>
+<h2>Встроенные кейсы</h2><ul id="builtin"></ul>
 <h2>Уже добавлено</h2><ul id="list"></ul>
 <script>
 const API = 'https://qrzwjuigkhyocihbhngw.supabase.co/functions/v1/api';
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = id => document.getElementById(id);
-async function api(action, data) {
-  const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg?.initData, action, data }) });
+async function api(action, data, url = API) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg?.initData, action, data }) });
   const j = await r.json();
   if (j.error) throw new Error(j.error);
   return j;
 }
+const CASES = API.replace(/api$/, 'cases');
+const BUILTIN = { daily: 'Ежедневный кейс', hourly: 'Часовой кейс', sub: 'Кейс за подписку', comeback: 'Воскресный камбэк', week: 'Сундук недели' };
 const fail = e => $('msg').textContent = e.message;
 async function load() {
   const { days } = await api('stats');
@@ -52,6 +60,19 @@ async function load() {
   $('chart').innerHTML = days.map(n => `<i style="height:${n / max * 100}%" title="${n}"></i>`).join('');
   $('total').textContent = `Сегодня: ${days[29]}, максимум за день: ${max === 1 && !days.includes(1) ? 0 : max}, всего посещений по дням: ${days.reduce((a, b) => a + b)}`;
   const all = await api('list');
+  const { hidden = [] } = await api('catalog', {}, CASES);
+  $('builtin').replaceChildren(...Object.entries(BUILTIN).map(([key, name]) => {
+    const li = document.createElement('li'), b = document.createElement('button'), off = hidden.includes(key);
+    li.textContent = name + (off ? ' (удалён)' : '');
+    b.textContent = off ? 'Вернуть' : 'Удалить';
+    b.onclick = () => api('toggle', { key, hide: !off }, CASES).then(load).catch(fail);
+    li.append(b); return li;
+  }));
+  if (all.skins?.length) $('picks').replaceChildren(...all.skins.map(k => {
+    const l = document.createElement('label'), c = document.createElement('input');
+    c.type = 'checkbox'; c.name = 'skin'; c.value = k.id;
+    l.append(c, `${k.name}, ${{ common: 'обычный', rare: 'редкий', epic: 'эпический', legendary: 'легендарный' }[k.rarity]}, ${k.price} valcoin`); return l;
+  }));
   $('list').replaceChildren(...['cases', 'skins', 'promos'].flatMap(table => (all[table] || []).map(x => {
     const li = document.createElement('li'), b = document.createElement('button');
     li.textContent = table === 'promos' ? `Промокод ${x.code}: ${x.amount}, введён ${x.uses}/${x.max_uses}` : `${table === 'cases' ? 'Кейс' : 'Скин'} «${x.name}», ${x.price} valcoin`;
@@ -70,10 +91,11 @@ document.querySelectorAll('form').forEach(f => f.onsubmit = async e => {
   e.preventDefault();
   const button = f.querySelector('button'); button.disabled = true;
   try {
-    const data = Object.fromEntries(new FormData(f));
+    const form = new FormData(f), data = Object.fromEntries(form);
+    if (f.dataset.a === 'add_case') { data.skin_ids = form.getAll('skin'); delete data.skin; }
     for (const k of ['price', 'amount', 'max_uses', 'cooldown_hours']) if (k in data) data[k] = Number(data[k]);
     if (data.photo) { data.image = await shrink(data.photo); delete data.photo; }
-    await api(f.dataset.a, data);
+    await api(f.dataset.a, data, f.dataset.a === 'add_promo' ? API : CASES);
     f.reset(); $('msg').textContent = 'Готово'; tg?.showAlert?.('Готово');
     await load();
   } catch (err) { fail(err); tg?.showAlert?.(err.message); }

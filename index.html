@@ -146,12 +146,6 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
   <button data-soon>Пополнить</button>
 </header>
 
-<div class="feed" aria-label="Пример ленты дропов"><div class="track" id="track">
-  <div class="drop" style="--c:#a666ff">Багровый клинок<br><small>пример дропа</small></div>
-  <div class="drop" style="--c:#ff4655">Пламя дракона<br><small>пример дропа</small></div>
-  <div class="drop" style="--c:#f0b43c">Неоновый нож<br><small>пример дропа</small></div>
-</div></div>
-
 <section class="hero">
   <img class="coin big" alt="">
   <h1>До <b>2 000 VP</b><br>за 15 каток в рейтинге</h1>
@@ -216,6 +210,8 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 </section>
 <section id="cat" hidden>
   <h2>Кейсы</h2>
+  <p><b style="color:var(--red)">● LIVE</b> дропы игроков</p>
+  <div class="row" id="live"><p class="mute">Пока нет дропов</p></div>
   <p class="mute">Баланс: <b id="cbal"></b> valcoin</p>
   <div class="grid" id="xpaid"></div>
   <div class="daily" id="cheap">
@@ -315,6 +311,7 @@ openBtn.onclick = () => {
 const roll = () => 1 + Math.floor(Math.random() * 5);
 function spin(prize){
   opening = true;
+  setTimeout(() => report(`+${prize} valcoin`, prize), 4600);
   const src = document.querySelector('.coin').src;
   const win = document.getElementById('win');
   const items = Array.from({length: 40}, (_, i) => i === 34 ? prize : roll());
@@ -461,7 +458,7 @@ $('go').onclick = () => {
   if ($('go').disabled) return;
   const p = odds(), r = Math.random(), win = r < p, got = target;
   if (stake !== null) state.inv.splice(stake, 1); else state.coins -= bet();
-  if (win) state.inv.push(got);
+  if (win) { state.inv.push(got); setTimeout(() => report(dropName(ALL[got]), ALL[got].price), 4200); }
   save();
   busy = true; $('go').disabled = true;
   const n = $('needle');
@@ -504,6 +501,7 @@ $('copen').onclick = () => {
   state.coins -= 19;
   state.inv.push(prize.id);
   save(); ctick();
+  setTimeout(() => report(dropName(prize), prize.price), 4600);
   $('sum').textContent = $('cbal').textContent = state.coins.toLocaleString('ru');
   const win = $('win'), items = Array.from({length: 40}, (_, i) => i === 34 ? prize : drop());
   win.innerHTML = `<h2 id="title">Крутим…</h2><div class="reel"><div class="strip">${items.map(k => card(k, 'tabindex="-1"')).join('')}</div></div><form method="dialog"><button disabled id="take">В инвентарь</button></form>`;
@@ -548,6 +546,18 @@ $('redeem').onclick = async () => {
   setTimeout(() => $('toast').textContent = '', 2500);
 };
 
+const dropName = k => k.img ? k.name : label(k);
+async function feed(drop){
+  if (!tg?.initData) return;
+  try {
+    const r = await fetch(API.replace(/api$/, 'feed'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, drop }) });
+    const { drops } = await r.json();
+    if (drops?.length) $('live').innerHTML = drops.map(d => `<div class="drop" style="--c:${d.value >= 100 ? '#f0b43c' : d.value >= 15 ? '#a666ff' : '#ff4655'}">${esc(d.item)}<br><small>${esc(d.player)}</small></div>`).join('');
+  } catch {}
+}
+const report = (item, value) => feed({ item, value });
+$('tocat').addEventListener('click', () => feed());
+setInterval(() => { if (!$('cat').hidden && !document.hidden) feed(); }, 8000);
 function say(text){ $('toast').textContent = text; setTimeout(() => $('toast').textContent = '', 2500); }
 async function subscribed(channel){
   try {
@@ -568,6 +578,7 @@ function caseDrop(price){
 }
 function skinReel(prize, price){
   opening = true;
+  setTimeout(() => report(dropName(prize), prize.price), 4600);
   const win = $('win'), items = Array.from({length: 40}, (_, i) => i === 34 ? prize : caseDrop(price));
   win.innerHTML = `<h2 id="title">Крутим…</h2><div class="reel"><div class="strip">${items.map(k => card(k, 'tabindex="-1"')).join('')}</div></div><form method="dialog"><button disabled id="take">В инвентарь</button></form>`;
   win.showModal();
@@ -620,8 +631,6 @@ if (tg?.initData) api('catalog').then(j => {
 setInterval(drawCustom, 30000);
 for (const key of ['free', 'cat']) $('to' + key).addEventListener('click', drawCustom);
 
-const track = document.getElementById('track');
-track.innerHTML += track.innerHTML;
 
 const bal = document.getElementById('sum'), t0 = performance.now();
 requestAnimationFrame(function count(t){

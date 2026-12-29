@@ -211,7 +211,7 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 </section>
 <section id="cat" hidden>
   <h2>Кейсы</h2>
-  <p><b style="color:var(--red)">● LIVE</b> дропы игроков</p>
+  <p><b style="color:var(--red)">● LIVE</b> дропы игроков <span class="mute" style="float:right">Онлайн: <b id="online">…</b></span></p>
   <div class="row" id="live"><p class="mute">Пока нет дропов</p></div>
   <p class="mute">Баланс: <b id="cbal"></b> valcoin</p>
   <div class="grid" id="xpaid"></div>
@@ -491,13 +491,17 @@ async function feed(drop){
   if (!tg?.initData) return;
   try {
     const r = await fetch(API.replace(/api$/, 'feed'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, drop }) });
-    const { drops } = await r.json();
+    const { drops, online } = await r.json();
+    if (online) $('online').textContent = online;
     if (drops?.length) $('live').innerHTML = drops.map(d => `<div class="drop" style="--c:${d.value >= 100 ? '#f0b43c' : d.value >= 15 ? '#a666ff' : '#ff4655'}">${esc(d.item)}<br><small>${esc(d.player)}</small></div>`).join('');
   } catch {}
 }
 const report = (item, value) => feed({ item, value });
 $('tocat').addEventListener('click', () => feed());
-setInterval(() => { if (!$('cat').hidden && !document.hidden) feed(); }, 8000);
+let beat = 0;
+setInterval(() => { beat++; if (!document.hidden && (!$('cat').hidden || beat % 4 === 0)) feed(); }, 8000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) feed(); });
+feed();
 function say(text){ $('toast').textContent = text; setTimeout(() => $('toast').textContent = '', 2500); }
 async function subscribed(channel){
   try {

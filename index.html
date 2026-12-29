@@ -131,6 +131,12 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 #cheap>button{background:#e8690b;box-shadow:0 0 18px -2px #ff8a1f}
 #cheap>button:disabled{background:var(--line);box-shadow:none}
 .reel .sk{flex:0 0 120px;margin-right:4px}
+#cv{max-width:520px;margin:auto;padding:0 14px}
+#cv[hidden]{display:none}
+#cv .case{margin:10px 0}
+#cv .case:active{transform:none}
+#cv .case>button{background:var(--red)}
+#cv .case>button:disabled{background:var(--line)}
 #cat{max-width:520px;margin:auto;padding:0 14px}
 #cat[hidden]{display:none}
 #bonus{max-width:520px;margin:auto;padding:0 14px}
@@ -216,6 +222,7 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
   <p class="mute">Баланс: <b id="cbal"></b> valcoin</p>
   <div class="grid" id="xpaid"></div>
   </section>
+<section id="cv" hidden></section>
 <section id="upg" hidden>
   <h2>Апгрейд</h2>
   <p class="mute">Баланс: <b id="ubal"></b> valcoin. При проигрыше ставка сгорает.</p>
@@ -451,7 +458,7 @@ $('go').onclick = () => {
 };
 function screen(name){
   document.querySelector('main').hidden = name !== 'free';
-  for (const [id, key] of [['upg', 'upg'], ['cat', 'cat'], ['bonus', 'bonus']]) $(id).hidden = name !== key;
+  for (const [id, key] of [['cv', 'cv'], ['upg', 'upg'], ['cat', 'cat'], ['bonus', 'bonus']]) $(id).hidden = name !== key;
   for (const key of ['free', 'upg', 'cat', 'bonus']) $('to' + key).classList.toggle('on', name === key);
   if (name === 'upg') lists();
   scrollTo(0, 0);
@@ -511,7 +518,7 @@ async function subscribed(channel){
   } catch { say('Нет связи с сервером'); }
   return false;
 }
-let custom = [], hidden = new Set();
+let custom = [], hidden = new Set(), view = null, from = 'cat';
 state.cd ||= {};
 const pool = c => (c.skin_ids || []).map(id => ALL[1000 + Number(id)]).filter(Boolean);
 function pick(list){
@@ -530,18 +537,31 @@ function skinReel(prize, list){
 }
 const waitLeft = c => Math.max(0, c.cooldown_hours * 3600e3 - (Date.now() - (state.cd[c.id] || 0)));
 const odds_ = list => { const sum = list.reduce((a, k) => a + rar(k)[1], 0); return list.map(k => `${esc(k.name)} ${(100 * rar(k)[1] / sum).toFixed(1)}%`).join(', '); };
+function caseHtml(c, inside){
+  const list = pool(c), paid = c.kind === 'paid', left = Math.ceil(waitLeft(c) / 60000), toView = !inside && list.length;
+  const text = paid ? `Открыть за ${c.price}` : left ? `Через ${Math.floor(left / 60)} ч ${left % 60} мин` : toView ? 'Открыть' : c.kind === 'sub' && !state.cd['s' + c.id] ? 'Подписаться' : 'Открыть';
+  const off = !toView && (paid ? state.coins < c.price || !list.length : left > 0);
+  const img = c.image_url ? `<img src="${esc(c.image_url)}" alt="" style="width:100%;height:${inside ? 200 : 110}px;object-fit:contain">` : '';
+  const note = list.length ? '' : `<p class="mute">${paid ? 'Скинов пока нет' : '1–5 valcoin'}</p>`;
+  return `<div class="case">${img}<b style="margin-bottom:10px">${esc(c.name)}</b>${note}<button ${toView ? 'data-view' : 'data-case'}="${c.id}" ${off ? 'disabled' : ''}>${text}</button></div>`;
+}
 function drawCustom(){
   $('cbal').textContent = state.coins.toLocaleString('ru');
-  for (const [box, paid] of [['xfree', false], ['xpaid', true]]) {
-    $(box).innerHTML = custom.filter(c => (c.kind === 'paid') === paid).map(c => {
-      const list = pool(c), left = Math.ceil(waitLeft(c) / 60000);
-      const text = paid ? `Открыть за ${c.price}` : left ? `Через ${Math.floor(left / 60)} ч ${left % 60} мин` : c.kind === 'sub' && !state.cd['s' + c.id] ? 'Подписаться' : 'Открыть';
-      const off = paid ? state.coins < c.price || !list.length : left > 0;
-      const img = c.image_url ? `<img src="${esc(c.image_url)}" alt="" style="width:100%;height:110px;object-fit:contain">` : '';
-      return `<div class="case">${img}<b>${esc(c.name)}</b><p class="mute">${list.length ? odds_(list) : paid ? 'Скинов пока нет' : '1–5 valcoin'}</p><button data-case="${c.id}" ${off ? 'disabled' : ''}>${text}</button></div>`;
-    }).join('');
-  }
+  for (const [box, paid] of [['xfree', false], ['xpaid', true]])
+    $(box).innerHTML = custom.filter(c => (c.kind === 'paid') === paid).map(c => caseHtml(c)).join('');
+  const c = custom.find(x => x.id === view);
+  if (!c) return;
+  const list = pool(c), sum = list.reduce((a, k) => a + rar(k)[1], 0);
+  $('cv').innerHTML = `<p style="margin-top:6px"><button id="back" style="background:var(--card)">← Назад</button></p>${caseHtml(c, true)}<p class="mute">Баланс: <b>${state.coins.toLocaleString('ru')}</b> valcoin</p><h2>Что внутри</h2><div class="grid">${[...list].sort((a, b) => rar(a)[1] - rar(b)[1]).map(k => `<div>${card(k, 'tabindex="-1" style="width:100%"').replace(`style="--c:${rar(k)[2]}"`, '').replace('tabindex="-1" style="width:100%"', `tabindex="-1" style="width:100%;--c:${rar(k)[2]}"`)}<p class="mute" style="text-align:center">Шанс ${(100 * rar(k)[1] / sum).toFixed(1)}%</p></div>`).join('')}</div>`;
 }
+document.addEventListener('click', e => {
+  if (e.target.dataset.view) {
+    from = $('cat').hidden ? 'free' : 'cat';
+    view = Number(e.target.dataset.view);
+    drawCustom(); screen('cv');
+    $('to' + from).classList.add('on');
+  } else if (e.target.id === 'back') { view = null; screen(from); drawCustom(); }
+});
 function applyHidden(){
   const boxes = { daily: $('open').parentElement, hourly: $('hourly'), sub: $('subcase') };
   for (const key in boxes) boxes[key].classList.toggle('gone', hidden.has(key));

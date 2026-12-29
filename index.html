@@ -142,16 +142,50 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 #bonus{max-width:520px;margin:auto;padding:0 14px}
 #bonus[hidden]{display:none}
 .gone{display:none!important}
+#live{align-items:flex-start}
+#live .drop{flex:0 0 104px;padding:6px;text-align:center;font-size:12px}
+#live .drop img{display:block;width:100%;height:44px;object-fit:contain}
+#live .drop span,#live .drop small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{max-width:520px;margin:auto;padding:0 14px}
+.page[hidden]{display:none}
+.tile{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:12px;padding:18px 16px;text-align:left;border:1px solid var(--c);border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 25%,var(--card)),var(--card) 65%)}
+.tile i{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#12141a;color:var(--c);box-shadow:0 0 16px -4px var(--c)}
+.tile span{flex:1}.tile b{display:block;font:600 15px Unbounded,sans-serif}.tile small{color:var(--mute)}.tile em{font:400 28px sans-serif;color:var(--c)}
+.phead{margin-top:10px;padding:22px 14px 14px;text-align:center;border:1px solid var(--red);border-radius:20px;background:radial-gradient(circle at 50% 0,#ff465566,var(--card) 70%);box-shadow:0 0 24px -10px var(--red)}
+.pava{position:relative;display:inline-block;width:108px;height:108px;padding:4px;border-radius:50%;background:conic-gradient(var(--red),#f0b43c,#a666ff,var(--red));cursor:pointer}
+.pava img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--card)}
+.pava span{position:absolute;right:0;bottom:0;width:32px;height:32px;line-height:32px;border-radius:50%;background:var(--red)}
+#pname{font:600 18px Unbounded,sans-serif;margin:10px 0 14px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pstats div{padding:10px 4px;border-radius:12px;background:#12141a}.pstats b{display:block;font-size:16px}.pstats small{color:var(--mute)}
+h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3%208l9-5%209%205v8l-9%205-9-5zM3%208l9%205%209-5M12%2013v8'/%3E%3C/svg%3E")}
+dialog h2{justify-content:center}
+dialog h2::before{display:none}
+h2::before{content:'';flex:0 0 22px;height:22px;background:var(--c,var(--red));-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#me{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12%2021C-6%209%206-2%2012%206c6-8%2018%203%200%2015z'/%3E%3C/svg%3E")}
+.panel h2,#menu h2,#prof>h2{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4%2011h16v10H4zM3%207h18v4H3zM12%207v14M12%207C9%201%203%205%2012%207c9-2%203-6%200%200'/%3E%3C/svg%3E")}
+#menu h2{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4%206h16M4%2012h16M4%2018h16'/%3E%3C/svg%3E")}
+#prof>h2{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12%2012a4%204%200%20100-8%204%204%200%20000%208zM4%2021c1-8%2015-8%2016%200'/%3E%3C/svg%3E")}
+#gh{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7%207h10a5%205%200%20015%205l-1%206c-1%202-3%201-5-2H8c-2%203-4%204-5%202l-1-6a5%205%200%20015-5zM7%2010v4M5%2012h4'/%3E%3C/svg%3E")}
+#prof>h2:last-of-type{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3%208l9-5%209%205v8l-9%205-9-5zM3%208l9%205%209-5M12%2013v8'/%3E%3C/svg%3E")}
+.panel{margin-top:14px;padding:16px 14px;text-align:center;border:1px solid var(--c);border-radius:20px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 30%,var(--card)),var(--card) 70%);box-shadow:0 0 22px -10px var(--c)}
+.panel h2{justify-content:center;margin:0 0 10px}
+.panel p{margin:8px 0}
+#rlink,#dcode{display:block;padding:12px;border:2px dashed var(--c);border-radius:12px;background:#12141a}
+#rshare{width:100%;margin-top:6px;background:#8b45e6}
+#rcount{display:inline-block;min-width:34px;padding:2px 10px;border-radius:20px;background:#12141a;color:#c79bff;font-size:16px}
+.sk,.drop{border-radius:12px}
+#pskins>p,#mine>p{grid-column:1/-1;padding:24px;text-align:center;border:2px dashed var(--line);border-radius:16px}
 </style>
 </head>
 <body>
 <dialog id="win"></dialog>
-<main>
-<header>
+<header style="max-width:520px;margin:auto;padding:12px 14px 0">
   <span class="logo">VALYX</span>
   <span class="bal"><img class="coin" alt="valcoin"><span id="sum">0</span></span>
-  <button data-soon>Пополнить</button>
+  <button id="toprof">Профиль</button>
 </header>
+<main hidden>
 
 <section class="hero">
   <img class="coin big" alt="">
@@ -208,21 +242,43 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 <footer class="mute">VALYX © 2026<br>VALYX не связан с Riot Games</footer>
 </main>
 <section id="bonus" hidden>
-<h2 id="me">Поддержать проект</h2>
+<div class="panel" style="--c:#ff4655"><h2 id="me">Поддержать проект</h2>
 <p>1 ₽ = 1 донатный балл. Они тратятся только на оформление.</p>
 <p class="mute">Вставь этот код в сообщение к донату:</p>
 <p><b id="dcode" style="font-size:20px;user-select:all">…</b></p>
 <p>Донатные баллы: <b id="dpts">0</b></p>
 <div class="row"><button id="dpay">Задонатить</button><button id="dref" style="background:var(--line)">Обновить</button></div>
-<div class="grid" id="dshop"></div>
+<div class="grid" id="dshop"></div></div>
+<div class="panel" style="--c:#f0b43c">
 <h2>Промокод</h2>
 <div class="row"><input id="code" placeholder="Введи код"><button id="redeem">Получить</button></div>
-<p class="mute" id="srv"></p>
+<p class="mute" id="srv"></p></div>
 <a id="adm" href="admin.html" hidden style="display:block;margin-top:14px;color:var(--red)" onclick="this.href='admin.html'+location.hash">Админ-панель</a>
 <style>#adm[hidden]{display:none!important}</style>
 
 </section>
-<section id="cat" hidden>
+<section id="games" class="page" hidden><h2 id="gh">Игры</h2>
+<button class="tile" id="toupg" style="--c:#a666ff"><i><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg></i><span><b>Апгрейд</b><small>Улучши свой скин</small></span><em>›</em></button>
+</section>
+<section id="menu" class="page" hidden><h2>Меню</h2>
+<button class="tile" id="home" style="--c:#ff4655"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg></i><span><b>Главная</b><small>Кейсы и live-дропы</small></span><em>›</em></button>
+<button class="tile" id="tofree" style="--c:#f0b43c"><i><svg class="i" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 1 3 5 12 7c9-2 3-6 0 0"/></svg></i><span><b>Бесплатные кейсы</b><small>Ежедневный, часовой и за подписку</small></span><em>›</em></button>
+<button class="tile" id="tosup" style="--c:#37d0e2"><i><svg class="i" viewBox="0 0 24 24"><path d="M12 21C-6 9 6-2 12 6c6-8 18 3 0 15z"/></svg></i><span><b>Поддержать проект</b><small>Донат и значки спонсора</small></span><em>›</em></button>
+</section>
+<section id="prof" class="page" hidden><h2>Профиль</h2>
+<div class="phead">
+<label class="pava"><img id="ava" alt="Аватарка"><span>✎</span><input id="afile" type="file" accept="image/*" hidden></label>
+<p id="pname"></p>
+<div class="pstats"><div><b id="pbal">0</b><small>valcoin</small></div><div><b id="pcount">0</b><small>скинов</small></div><div><b id="pworth">0</b><small>цена скинов</small></div></div>
+</div>
+<div class="panel" style="--c:#a666ff"><h2>Пригласи друга</h2>
+<p>+50 valcoin за каждого нового игрока по твоей ссылке.</p>
+<p class="mute" id="rlink" style="word-break:break-all;user-select:all">…</p>
+<p>Приглашено: <b id="rcount">0</b></p>
+<button id="rshare">Поделиться</button>
+</div>
+<h2>Мои скины</h2><div class="grid" id="pskins"></div></section>
+<section id="cat">
   <h2>Кейсы</h2>
   <p><b style="color:var(--red)">● LIVE</b> дропы игроков <span class="mute" style="float:right">Онлайн: <b id="online">…</b></span></p>
   <div class="row" id="live"><p class="mute">Пока нет дропов</p></div>
@@ -248,11 +304,10 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 
 <div id="toast" role="status"></div>
 <nav>
-  <button id="tocat"><svg class="i" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Кейсы</button>
-  <button id="toupg"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg>Апгрейд</button>
-  <button class="on" id="tofree"><svg class="i" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 1 3 5 12 7c9-2 3-6 0 0"/></svg>Бесплатно</button>
+  <button class="on" id="tocat"><svg class="i" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Кейсы</button>
+  <button id="togames"><svg class="i" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 015 5l-1 6c-1 2-3 1-5-2H8c-2 3-4 4-5 2l-1-6a5 5 0 015-5zM7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>Игры</button>
   <button id="tobonus"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></svg>Бонусы</button>
-  <button data-soon><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 01-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v6M8 21h8"/></svg>Топ-дроп</button>
+  <button id="tomenu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</button>
 </nav>
 
 <script>
@@ -287,7 +342,7 @@ try { state.coins = JSON.parse(localStorage.getItem('valyx2')).coins ?? 0; } cat
 const openBtn = document.getElementById('open');
 try {
   const saved = JSON.parse(localStorage.getItem('valyx2'));
-  state.last = saved?.last; state.streak = saved?.streak || 0; state.hour = saved?.hour; state.subSeen = saved?.subSeen; state.subHour = saved?.subHour; state.inv = saved?.inv; state.cd = saved?.cd;
+  state.last = saved?.last; state.streak = saved?.streak || 0; state.hour = saved?.hour; state.subSeen = saved?.subSeen; state.subHour = saved?.subHour; state.ava = saved?.ava; state.inv = saved?.inv; state.cd = saved?.cd;
 } catch {}
 const day = (shift = 0) => { const d = new Date(); d.setDate(d.getDate() + shift); return d.toDateString(); };
 let opening = false;
@@ -465,12 +520,44 @@ $('go').onclick = () => {
 };
 function screen(name){
   document.querySelector('main').hidden = name !== 'free';
-  for (const [id, key] of [['cv', 'cv'], ['upg', 'upg'], ['cat', 'cat'], ['bonus', 'bonus']]) $(id).hidden = name !== key;
-  for (const key of ['free', 'upg', 'cat', 'bonus']) $('to' + key).classList.toggle('on', name === key);
+  for (const id of ['cv', 'upg', 'cat', 'bonus', 'games', 'menu', 'prof']) $(id).hidden = name !== id;
+  const tab = { cat: 'cat', cv: 'cat', games: 'games', upg: 'games', bonus: 'bonus', menu: 'menu', free: 'menu' }[name];
+  for (const key of ['cat', 'games', 'bonus', 'menu']) $('to' + key).classList.toggle('on', tab === key);
   if (name === 'upg') lists();
   scrollTo(0, 0);
 }
-for (const key of ['free', 'upg', 'cat', 'bonus']) $('to' + key).onclick = () => screen(key);
+for (const key of ['free', 'upg', 'cat', 'bonus', 'games', 'menu']) $('to' + key).onclick = () => screen(key);
+$('home').onclick = () => $('tocat').click();
+$('tosup').onclick = () => { $('tobonus').click(); $('me').scrollIntoView(); };
+
+function profile(){
+  $('ava').src = state.ava || document.querySelector('.coin').src;
+  $('pname').textContent = tg?.initDataUnsafe?.user?.first_name || 'Игрок';
+  const own = state.inv.map(id => ALL[id]).filter(Boolean);
+  $('pbal').textContent = state.coins.toLocaleString('ru');
+  $('pcount').textContent = own.length;
+  $('pworth').textContent = own.reduce((a, k) => a + k.price, 0).toLocaleString('ru');
+  $('pskins').innerHTML = state.inv.map((id, i) => ALL[id] ? `<div>${card(ALL[id], 'tabindex="-1"')}<div class="row" style="margin-top:4px"><button data-play="${i}" style="flex:1">Играть</button><button data-sell="${i}" style="flex:1;background:var(--line)">+${ALL[id].price}</button></div></div>` : '').join('') || '<p class="mute">Пока пусто</p>';
+}
+$('toprof').onclick = () => { profile(); screen('prof'); };
+$('pskins').onclick = e => {
+  const { sell, play } = e.target.dataset;
+  if (busy) return say('Дождись конца апгрейда');
+  if (play !== undefined) { screen('upg'); stake = +play; $('bet').value = ''; lists(); }
+  if (sell === undefined) return;
+  const k = ALL[state.inv[+sell]];
+  if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Продать?'; return; }
+  state.inv.splice(+sell, 1); state.coins += k.price; stake = null; save();
+  $('sum').textContent = state.coins.toLocaleString('ru'); profile(); drawCustom();
+};
+$('afile').onchange = async e => {
+  try {
+    const img = await createImageBitmap(e.target.files[0]), c = document.createElement('canvas'), m = Math.min(img.width, img.height);
+    c.width = c.height = 128;
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+    state.ava = c.toDataURL('image/jpeg', .85); save(); profile();
+  } catch { say('Не получилось открыть картинку'); }
+};
 
 $('win').addEventListener('close', () => { $('win').innerHTML = ''; });
 
@@ -526,7 +613,11 @@ async function feed(drop){
     const r = await fetch(API.replace(/api$/, 'feed'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData, drop }) });
     const { drops, online } = await r.json();
     if (online) $('online').textContent = online;
-    if (drops?.length) $('live').innerHTML = drops.map(d => `<div class="drop" style="--c:${d.value >= 100 ? '#f0b43c' : d.value >= 15 ? '#a666ff' : '#ff4655'}">${esc(d.item)}<br><small>${esc(d.player)}</small></div>`).join('');
+    if (drops?.length) $('live').innerHTML = drops.map(d => {
+      const skin = ALL.find(k => k && k.name.trim() === d.item.trim());
+      const img = skin ? skin.img : d.item.includes('valcoin') ? document.querySelector('.coin').src : '';
+      return `<div class="drop" style="--c:${d.value >= 100 ? '#f0b43c' : d.value >= 15 ? '#a666ff' : '#ff4655'}">${img ? `<img src="${esc(img)}" alt="">` : ''}<span>${esc(d.item)}</span><small>${esc(d.player)}</small></div>`;
+    }).join('');
   } catch {}
 }
 const report = (item, value) => feed({ item, value });
@@ -659,6 +750,20 @@ document.addEventListener('click', e => {
     timer = setTimeout(() => t.textContent = '', 1500);
   }
 });
+
+let rlink = '';
+async function ref(){
+  if (!tg?.initData) return;
+  try {
+    const j = await fetch(API.replace(/api$/, 'ref'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData }) }).then(r => r.json());
+    if (j.error) return;
+    rlink = j.link; $('rlink').textContent = j.link; $('rcount').textContent = j.count;
+    if (j.amount) { state.coins += j.amount; save(); $('sum').textContent = state.coins.toLocaleString('ru'); say(`+${j.amount} valcoin за друзей`); drawCustom(); }
+  } catch {}
+}
+$('rshare').onclick = () => rlink && tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(rlink));
+$('toprof').addEventListener('click', ref);
+ref();
 </script>
 </body>
 </html>

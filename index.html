@@ -140,7 +140,7 @@ input{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px
 <main>
 <header>
   <span class="logo">VALYX</span>
-  <span class="bal"><img class="coin" alt="valcoin"><span id="sum">1 250</span></span>
+  <span class="bal"><img class="coin" alt="valcoin"><span id="sum">0</span></span>
   <button data-soon>Пополнить</button>
 </header>
 
@@ -272,12 +272,12 @@ function render(f){
 }
 render('all');
 
-let state = { coins: 1250 };
-try { state.coins = JSON.parse(localStorage.getItem('valyx')).coins ?? 1250; } catch {}
+let state = { coins: 0 };
+try { state.coins = JSON.parse(localStorage.getItem('valyx2')).coins ?? 0; } catch {}
 
 const openBtn = document.getElementById('open');
 try {
-  const saved = JSON.parse(localStorage.getItem('valyx'));
+  const saved = JSON.parse(localStorage.getItem('valyx2'));
   state.last = saved?.last; state.streak = saved?.streak || 0; state.hour = saved?.hour; state.subSeen = saved?.subSeen; state.subHour = saved?.subHour; state.inv = saved?.inv; state.cd = saved?.cd;
 } catch {}
 const day = (shift = 0) => { const d = new Date(); d.setDate(d.getDate() + shift); return d.toDateString(); };
@@ -303,7 +303,7 @@ openBtn.onclick = () => {
   state.streak = state.last === day(-1) ? state.streak + 1 : 1;
   state.last = day();
   state.coins += prize;
-  try { localStorage.setItem('valyx', JSON.stringify(state)); } catch {}
+  try { localStorage.setItem('valyx2', JSON.stringify(state)); } catch {}
   tick();
   spin(prize);
 };
@@ -347,7 +347,7 @@ hopen.onclick = () => {
   const prize = roll();
   state.hour = Date.now();
   state.coins += prize;
-  try { localStorage.setItem('valyx', JSON.stringify(state)); } catch {}
+  try { localStorage.setItem('valyx2', JSON.stringify(state)); } catch {}
   spin(prize);
   htick();
 };
@@ -369,7 +369,7 @@ function stick(){
 }
 setInterval(stick, 1000);
 stick();
-const save = () => { try { localStorage.setItem('valyx', JSON.stringify(state)); } catch {} };
+const save = () => { try { localStorage.setItem('valyx2', JSON.stringify(state)); } catch {} };
 sopen.onclick = async () => {
   if (opening || Date.now() - (state.subHour || 0) < WAIT) return;
   if (!state.subSeen) {

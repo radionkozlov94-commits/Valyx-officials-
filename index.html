@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1">
 <title>VALYX</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
@@ -176,6 +176,8 @@ h2::before{content:'';flex:0 0 22px;height:22px;background:var(--c,var(--red));-
 #rcount{display:inline-block;min-width:34px;padding:2px 10px;border-radius:20px;background:#12141a;color:#c79bff;font-size:16px}
 .sk,.drop{border-radius:12px}
 #pskins>p,#mine>p{grid-column:1/-1;padding:24px;text-align:center;border:2px dashed var(--line);border-radius:16px}
+html,body{overflow-x:hidden}
+input,select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -189,7 +191,7 @@ h2::before{content:'';flex:0 0 22px;height:22px;background:var(--c,var(--red));-
 
 <section class="hero">
   <img class="coin big" alt="">
-  <h1>До <b>2 000 VP</b><br>за 15 каток в рейтинге</h1>
+  <h1>До <b>2 000 valcoin</b><br>за 15 каток в рейтинге</h1>
   <ol>
     <li><b>1.</b>Смени ник на VALYX.COM</li>
     <li><b>2.</b>Сыграй 15 каток в рейтинге</li>
@@ -244,7 +246,7 @@ h2::before{content:'';flex:0 0 22px;height:22px;background:var(--c,var(--red));-
 <section id="bonus" hidden>
 <div class="panel" style="--c:#ff4655"><h2 id="me">Поддержать проект</h2>
 <p>1 ₽ = 1 донатный балл. Они тратятся только на оформление.</p>
-<p class="mute">Вставь этот код в сообщение к донату:</p>
+<p class="mute">Нажми на код, чтобы скопировать, и вставь в сообщение к донату:</p>
 <p><b id="dcode" style="font-size:20px;user-select:all">…</b></p>
 <p>Донатные баллы: <b id="dpts">0</b></p>
 <div class="row"><button id="dpay">Задонатить</button><button id="dref" style="background:var(--line)">Обновить</button></div>
@@ -789,6 +791,21 @@ async function ref(){
 $('rshare').onclick = () => rlink && tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(rlink));
 $('toprof').addEventListener('click', ref);
 ref();
+
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement('textarea'); t.value = text; document.body.append(t);
+    t.select(); t.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); t.remove();
+    if (!ok) return say('Не получилось, зажми и скопируй вручную');
+  }
+  say('Скопировано');
+}
+for (const id of ['dcode', 'rlink']) {
+  $(id).style.cursor = 'pointer';
+  $(id).onclick = () => { const v = $(id).textContent; if (v !== '…') copy(v); };
+}
 </script>
 </body>
 </html>

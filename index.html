@@ -545,8 +545,9 @@ $('vplist').onclick = async e => {
   if (state.coins < price) return say(`Не хватает ${(price - state.coins).toLocaleString('ru')} valcoin`);
   if (!b.dataset.sure) { vpShop(); const n = $('vplist').querySelector(`[data-vp="${vp}"]`); n.dataset.sure = 1; n.querySelector('small').textContent = 'Нажми ещё раз, чтобы купить'; return; }
   ordering = true;
+  if (tg?.isVersionAtLeast?.('6.9')) await new Promise(done => tg.requestWriteAccess(done));
   try {
-    const j = await fetch(API.replace(/api$/, 'cases'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg?.initData, action: 'order_vp', data: { vp } }) }).then(r => r.json());
+    const j = await fetch(API.replace(/api$/, 'vp'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg?.initData, action: 'order_vp', data: { vp } }) }).then(r => r.json());
     if (j.error) say(j.error);
     else { state.coins -= j.price; save(); $('sum').textContent = state.coins.toLocaleString('ru'); say(`Заявка №${j.id} принята`); }
   } catch { say('Нет связи с сервером'); }

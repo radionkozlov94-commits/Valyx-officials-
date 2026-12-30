@@ -15,11 +15,24 @@ li button{width:auto;margin:4px 0}
 #picks label:has(:checked){border-color:#ff4655;background:#ff465526}
 #picks img{display:block;width:100%;height:60px;object-fit:contain}
 ul{padding:0}
+body{background:radial-gradient(circle at 0 0,#ff465533,transparent 45%),radial-gradient(circle at 100% 30%,#a666ff2e,transparent 45%),#0d0e14;min-height:100vh}
+h2{margin:26px 0 10px;padding:10px 14px;border-left:4px solid #ff4655;border-radius:10px;background:linear-gradient(90deg,#ff465533,transparent);text-shadow:0 0 12px #ff4655}
+form,#deliver,#orders,#list,#builtin,#stats{display:block;padding:14px;border:1px solid #ff4655;border-radius:18px;background:#161821e6;box-shadow:0 0 18px -4px #ff4655,inset 0 0 24px -18px #ff4655}
+#deliver{border-color:#37d0e2;box-shadow:0 0 18px -4px #37d0e2}
+#orders{border-color:#a666ff;box-shadow:0 0 18px -4px #a666ff}
+input:focus,select:focus{outline:0;border-color:#37d0e2;box-shadow:0 0 12px #37d0e2}
+button{box-shadow:0 0 14px -2px #ff4655;border-radius:10px}
+#send{background:#14a9bd;box-shadow:0 0 16px #37d0e2}
+#chart i{border-radius:4px 4px 0 0;box-shadow:0 0 8px #ff4655}
+li{border-bottom:1px solid #2b2f3b;list-style:none}
+#msg{color:#37d0e2;text-shadow:0 0 8px #37d0e2}
+#picks label:has(:checked){box-shadow:0 0 14px #ff4655}
 </style>
 <a href="index.html" style="color:#ff4655">← В приложение</a>
 <p id="msg" role="status"></p>
-<h2>Посетители за 30 дней</h2><div id="chart"></div><p id="total"></p>
+<h2>Посетители за 30 дней</h2><div id="stats"><div id="chart"></div><p id="total"></p></div>
 <h2>Заявки на VP</h2><p>Перед выдачей проверь, мог ли игрок честно накопить баллы.</p><ul id="orders"></ul>
+<h2>Выдача VP</h2><div id="deliver"><input id="oid" type="number" inputmode="numeric" placeholder="Номер заявки"><input id="vpcode" autocomplete="off" placeholder="Код на VP"><button id="send">Отправить код в бота</button></div>
 <h2>Новый кейс</h2>
 <form data-a="add_case">
 <input name="name" placeholder="Название" required>
@@ -64,7 +77,7 @@ async function load() {
   $('orders').replaceChildren(...orders.map(o => {
     const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('button');
     a.href = 'tg://user?id=' + o.tg_id; a.style.color = '#fff'; a.textContent = `№${o.id} ${o.player}: ${o.vp} VP за ${o.price}`;
-    b.textContent = 'Выдано'; b.onclick = () => api('order_done', { id: o.id }, CASES).then(load).catch(fail);
+    b.textContent = 'Выбрать'; b.onclick = () => { $('oid').value = o.id; $('vpcode').focus(); };
     li.append(a, b); return li;
   }));
   const { days } = await api('stats');
@@ -101,6 +114,16 @@ function order() {
   $('picks').append(...[...$('picks').querySelectorAll('label')].sort((a, b) => dir * (a.dataset[key] - b.dataset[key])));
 }
 $('sort').onchange = order;
+$('send').onclick = async () => {
+  const id = $('oid').value, code = $('vpcode').value.trim();
+  if (!id || !code) return tg?.showAlert?.('Заполни номер заявки и код');
+  $('send').disabled = true;
+  try {
+    const j = await api('deliver', { id, code }, API.replace(/api$/, 'vp'));
+    $('oid').value = $('vpcode').value = ''; tg?.showAlert?.(`Код отправлен: ${j.player}`); await load();
+  } catch (e) { fail(e); tg?.showAlert?.(e.message); }
+  $('send').disabled = false;
+};
 async function shrink(file) {
   const img = await createImageBitmap(file), k = Math.min(1, 700 / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
